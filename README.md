@@ -60,7 +60,7 @@ routereach-local/
 │       ├── UpcomingMailer.tsx
 │       ├── QRTracking.tsx
 │       ├── FAQ.tsx
-│       ├── ContactForm.tsx     # Form with validation + API call
+│       ├── ContactForm.tsx     # Tally embed — replace placeholder URL after setup
 │       └── Footer.tsx
 ├── .env.local.example          # Environment variable template
 ├── .gitignore
@@ -73,16 +73,62 @@ routereach-local/
 
 ---
 
-## Contact Form
+## Contact Form Setup With Tally
 
-The contact form posts to `/api/contact`. In development, submissions are logged to the console only. The API route includes clear comments showing where to add:
+The contact form uses [Tally](https://tally.so) as the form backend. Tally handles submissions, email notifications, and Google Sheets syncing — no server-side code required.
 
-- **Email sending** via Resend or SendGrid
-- **CRM integration** (HubSpot, Pipedrive, GHL, etc.)
-- **Google Sheets** row append
-- **Slack** notifications
+### Setup Steps
 
-See `src/app/api/contact/route.ts` for the integration placeholders.
+1. **Create a free Tally account** at [tally.so](https://tally.so).
+2. **Create a new form** for RouteReach Local.
+3. **Add the following fields to your Tally form:**
+
+   **Required fields:**
+   - Name
+   - Business Name
+   - Business Category (dropdown or short text)
+   - Email
+   - Checkbox: "I understand this is advertising exposure and does not guarantee sales or ROI."
+
+   **Optional fields:**
+   - Phone
+   - Website
+   - Business Service Area — helper text: "Tell us where your business serves customers. This does not select the mailing route."
+   - Message
+
+4. **Turn on email notifications** in Tally (Integrations → Email) so submissions go to your personal email.
+5. **Connect to Google Sheets** (Integrations → Google Sheets) so each submission creates a new row automatically.
+6. **Copy the Tally embed URL** from the Share menu → Embed → copy the `src` URL.
+7. **Replace the placeholder** in `src/components/ContactForm.tsx`:
+   ```
+   src="https://tally.so/embed/YOUR_FORM_ID?alignLeft=1&hideTitle=1&transparentBackground=1"
+   ```
+   Replace `YOUR_FORM_ID` with your actual Tally form ID.
+8. **Test the form** on the live Vercel site after deploying.
+
+---
+
+### Suggested Google Sheet CRM Columns
+
+| Column | Notes |
+|---|---|
+| Submission Date | Auto-filled by Tally |
+| Lead Status | New / Contacted / Interested / Waiting on Payment / Paid / Materials Needed / Proof Sent / Approved / Not a Fit / Lost |
+| Name | |
+| Business Name | |
+| Business Category | |
+| Email | |
+| Phone | |
+| Website | |
+| Business Service Area | |
+| Message | |
+| Category Available? | Fill in manually after reviewing |
+| Follow-Up Date | |
+| Quoted Price | |
+| Payment Status | |
+| Ad Materials Received? | |
+| Proof Approved? | |
+| Notes | |
 
 ---
 
@@ -147,6 +193,6 @@ The codebase is structured to make these additions straightforward:
 
 ## Tech Stack
 
-- [Next.js 14](https://nextjs.org/) — React framework with App Router
+- [Next.js 15](https://nextjs.org/) — React framework with App Router
 - [TypeScript](https://www.typescriptlang.org/) — Type safety
 - [Tailwind CSS](https://tailwindcss.com/) — Utility-first styling
